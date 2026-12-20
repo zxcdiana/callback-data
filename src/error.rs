@@ -72,6 +72,8 @@ pub enum ChronoError {
     InvalidTime(u32),
     #[error("invalid num days from ce `{0}`")]
     InvalidDate(i32),
+    #[error("invalid num days from ce `{0}`")]
+    OutOfRange(#[from] chrono::OutOfRange),
 }
 
 #[cfg(feature = "chrono")]

@@ -1,3 +1,4 @@
+use chrono::Month;
 use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime, NaiveTime, Timelike};
 use std::vec::IntoIter;
 
@@ -45,5 +46,17 @@ impl FlatField for NaiveDateTime {
         DateTime::from_timestamp(ts, 0)
             .map(|x| x.naive_utc())
             .ok_or_else(|| crate::ChronoError::InvalidTimestamp(ts).into())
+    }
+}
+
+impl FlatField for Month {
+    const TOKEN_COUNT: usize = 1;
+
+    fn pack_into(&self, out: &mut Vec<String>) -> Result<(), crate::PackError> {
+        self.number_from_month().pack_into(out)
+    }
+
+    fn unpack_from(tokens: &mut IntoIter<String>) -> Result<Self, crate::UnpackError> {
+        u8::unpack_from(tokens).and_then(|x| Self::try_from(x).map_err(Into::into))
     }
 }
